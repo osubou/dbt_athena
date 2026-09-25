@@ -1,0 +1,66 @@
+name: dbt CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dbt_run_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dbt y dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-athena-community
+
+      - name: Crear archivo profiles.yml para CI
+        run: |
+          mkdir -p ~/.dbt
+          cat <<EOF > ~/.dbt/profiles.yml
+          Analytics_athena:
+            target: dev
+            outputs:
+              dev:
+                type: athena
+                database: awsdatacatalog
+                schema: viajes_curated
+                region_name: eu-north-1
+                s3_data_dir: s3://mi-bucket-viajes-oussama/viajes_curated/
+                s3_staging_dir: s3://mi-bucket-viajes-oussama/athena-dbt-staging/
+                threads: 4
+          EOF
+
+      - name: Verificar conexión (dbt debug)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          cd Analytics_athena
+          dbt debug
+
+      - name: Compilar modelos y validar SQL
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          cd Analytics_athena
+          dbt compile
+
+      - name: Ejecutar pruebas de calidad de datos (dbt test)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          cd Analytics_athena
+          dbt test
