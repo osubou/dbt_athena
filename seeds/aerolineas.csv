@@ -1,0 +1,7 @@
+airline_code,airline_name,country,is_low_cost
+AV,Avianca,Colombia,false
+CM,Copa Airlines,Panama,false
+IB,Iberia,Spain,false
+RY,Ryanair,Ireland,true
+VY,Vueling,Spain,true
+BA,British Airways,UK,false

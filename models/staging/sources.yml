@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: viajes_raw
+    database: awsdatacatalog
+    schema: viajes_raw
+    tables:
+      - name: reservas
+        description: "Tabla cruda de reservas proveniente de S3 en formato CSV"
+
+  - name: viajes_curated
+    database: awsdatacatalog
+    schema: viajes_curated
+    tables:
+      - name: reservas
+        description: "Tabla procesada por AWS Glue en formato Parquet"

@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_reservas
+    description: "Vista de staging deduplicada de reservas"
+    columns:
+      - name: id_reserva
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_ingresos_aerolinea
+    description: "Tabla Iceberg con agregación mensual de ingresos por aerolínea"
+
+  - name: mart_analisis_rutas
+    description: "Tabla Iceberg con el rendimiento y volumen de facturación por ruta"
+    columns:
+      - name: codigo_ruta
+        tests:
+          - unique
+          - not_null
+      - name: total_reservas
+        tests:
+          - not_null
+  - name: mart_analisis_rutas
+    description: "Tabla Iceberg con el rendimiento y volumen de facturación por ruta"
+    columns:
+      - name: codigo_ruta
+        tests:
+          - unique
+          - not_null
+      - name: total_reservas
+        tests:
+          - not_null
+      - name: categoria_tarifa
+        description: "Clasificación generada por la macro clasificar_precio"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Económico', 'Estándar', 'Premium']

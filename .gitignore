@@ -1,0 +1,16 @@
+
+target/
+dbt_packages/
+logs/
+.env
+
+# Entornos virtuales de Python
+dbt-env/
+venv/
+.venv/
+
+# Credenciales y archivos del sistema
+*.pem
+.aws/
+.DS_Store
+Thumbs.db
