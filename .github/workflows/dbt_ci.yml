@@ -1,4 +1,4 @@
-name: dbt CI Pipeline 
+name: dbt CI/CD Pipeline
 
 on:
   push:
@@ -45,19 +45,14 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-north-1
         run: |
           dbt debug
 
-      - name: Compilar modelos y validar SQL
+      - name: Construir modelos y ejecutar pruebas (dbt build)
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-north-1
         run: |
-          dbt compile
-
-      - name: Ejecutar pruebas de calidad de datos (dbt test)
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: |
-          dbt test
+          dbt build
