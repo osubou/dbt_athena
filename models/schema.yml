@@ -22,16 +22,6 @@ models:
       - name: total_reservas
         tests:
           - not_null
-  - name: mart_analisis_rutas
-    description: "Tabla Iceberg con el rendimiento y volumen de facturación por ruta"
-    columns:
-      - name: codigo_ruta
-        tests:
-          - unique
-          - not_null
-      - name: total_reservas
-        tests:
-          - not_null
       - name: categoria_tarifa
         description: "Clasificación generada por la macro clasificar_precio"
         tests:
