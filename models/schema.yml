@@ -28,7 +28,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Económico', 'Estándar', 'Premium']
-  -name: mart_top_pasajeros
+  - name: mart_top_pasajeros
     description: "Tabla Iceberg con los pasajeros que más han viajado y gastado"
     columns:
       - name: id_viajero
