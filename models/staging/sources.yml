@@ -7,10 +7,30 @@ sources:
     tables:
       - name: reservas
         description: "Tabla cruda de reservas proveniente de S3 en formato CSV"
+        tests:
+          - dbt_expectations.expect_table_row_count_to_be_between:
+              min_value: 1
 
   - name: viajes_curated
     database: awsdatacatalog
     schema: viajes_curated
+    # Casteamos updated_at a timestamp para evitar errores si Glue lo guardó como string
+    loaded_at_field: "cast(updated_at as timestamp)"
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 72, period: hour}
     tables:
       - name: reservas
         description: "Tabla procesada por AWS Glue en formato Parquet"
+        tests:
+          - dbt_expectations.expect_table_row_count_to_be_between:
+              min_value: 1
+        columns:
+          - name: booking_id
+            tests:
+              - not_null
+          - name: fare_usd
+            tests:
+              - not_null
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0
